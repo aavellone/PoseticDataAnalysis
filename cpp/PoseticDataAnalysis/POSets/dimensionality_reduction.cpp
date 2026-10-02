@@ -88,6 +88,40 @@ void DimensionalityReductionResult::AddLe(DimensionalityReductionResult& other) 
 // Ricostruzione Risultati Finali
 // =========================================================================
 
+void DimensionalityReductionResult::SortCanonicalAndPickBest() {
+    const std::size_t m = le_elaborated_.size();
+    if (m == 0) return;
+
+    // Ordine canonico: indici ordinati per permutazione (lessicografico).
+    std::vector<std::size_t> idx(m);
+    std::iota(idx.begin(), idx.end(), 0);
+    std::sort(idx.begin(), idx.end(), [&](std::size_t a, std::size_t b) {
+        return le_elaborated_[a] < le_elaborated_[b];
+    });
+
+    std::vector<std::vector<std::uint64_t>> le_sorted;
+    std::vector<double> loss_sorted;
+    le_sorted.reserve(m);
+    loss_sorted.reserve(m);
+    for (std::size_t i : idx) {
+        le_sorted.push_back(std::move(le_elaborated_[i]));
+        loss_sorted.push_back(loss_values_[i]);
+    }
+    le_elaborated_ = std::move(le_sorted);
+    loss_values_ = std::move(loss_sorted);
+
+    // Best deterministico: loss minima; a parità, permutazione minima.
+    // Gli array sono gia' ordinati per permutazione, quindi un confronto
+    // stretto '<' scandendo da sinistra seleziona la permutazione minima.
+    best_loss_ = std::numeric_limits<double>::max();
+    for (std::size_t i = 0; i < m; ++i) {
+        if (loss_values_[i] < best_loss_) {
+            best_loss_ = loss_values_[i];
+            best_permutation_ = le_elaborated_[i];
+        }
+    }
+}
+
 void DimensionalityReductionResult::BuildBestProfileResults(
                                                             const std::unordered_map<std::uint64_t, double>& weights,
                                                             LossFunctionMRPV2& loss_func,
@@ -403,7 +437,11 @@ void ExactDimensionalityReductionThreads(
     for (auto& local_result_ptr : thread_results) {
         result.AddLe(*local_result_ptr);
     }
-    
+
+    // Determinismo: ordina (permutazione, loss) in ordine canonico e scegli il
+    // best in modo riproducibile, indipendente dall'ordine dei thread.
+    result.SortCanonicalAndPickBest();
+
     result.BuildBestProfileResults(weights, loss_func, mrp_rf, base_rows, base_cols);
         
     auto end_time = std::clock();
@@ -592,7 +630,7 @@ void BidimentionalPosetRepresentation(const std::unordered_map<std::uint64_t, do
     std::vector<std::vector<std::uint64_t>> base_rows = {le_rf };
     std::vector<std::vector<std::uint64_t>> base_cols = {le_inv_rf };
     const std::vector<std::vector<std::uint64_t>> current_rows = { le, le_rf };
-    const std::vector<std::vector<std::uint64_t>> current_cols = { le, le_inv_rf };
+    const std::vector<std::vector<std::uint64_t>> current_cols = { le_inv, le_inv_rf };
 
     double loss_value = (*loss_func)(mrp_rf, current_rows, current_cols);
     result.AddLe(variable_priority, loss_value);

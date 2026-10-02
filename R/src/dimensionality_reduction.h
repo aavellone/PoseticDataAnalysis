@@ -82,6 +82,15 @@ public:
                                  const std::vector<std::vector<std::uint64_t>>& list_a,
                                  const std::vector<std::vector<std::uint64_t>>& list_b);
     
+    /**
+     * @brief Rende deterministico il risultato dopo il merge dei thread.
+     * Ordina congiuntamente (permutazione, loss) in ordine canonico di
+     * permutazione (lessicografico) e ricalcola il best come loss minima con,
+     * a parità, la permutazione lessicograficamente minima. Elimina la
+     * dipendenza dall'ordine di completamento dei thread.
+     */
+    void SortCanonicalAndPickBest();
+
     // Getters (implementazione inline in fondo al file per pulizia)
     [[nodiscard]] std::vector<std::vector<std::uint64_t>>& GetLeElaborated();
     [[nodiscard]] std::vector<double>& GetLossValues();
