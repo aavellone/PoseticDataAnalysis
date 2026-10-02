@@ -932,6 +932,11 @@ void BinaryVariablePOSet::FirstLE(LinearExtension& le) const {
  * the probabilistic estimate P(i > j) calculated using absolute ideals.
  */
 [[nodiscard]] Tensor<double, 2> BinaryVariablePOSet::BLSDominanceAbsolute() const {
+    // BLS "assoluta" = Eq. 13' (ideali ASSOLUTI |U(x)|,|O(x)| = 2^(k-pop),2^pop).
+    // E' la matrice di riferimento usata da OptimalBidimensionalEmbedding e
+    // BidimentionalPosetRepresentation. NB: la CRAN 1.1.1 esportava una BLS
+    // basata su differenze di bit (Hamming), incoerente con questa: qui si usa
+    // la formula a cardinalita' di ideali (coerente col resto del core).
     const std::uint64_t num_vars = variables_.size();
     
     Tensor<double, 2> matrice({numero_profili_, numero_profili_}, kUninitialized);
