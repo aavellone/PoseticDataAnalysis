@@ -35,7 +35,6 @@
 				POSets/binary_variable_poset.cpp,
 				POSets/bucket_poset.cpp,
 				POSets/dimensionality_reduction.cpp,
-				POSets/first_order_dominance_analysis.cpp,
 				POSets/function_linear_extension_average_height.cpp,
 				POSets/function_linear_extension_dominance.cpp,
 				POSets/function_linear_extension_mann_whitney_dominance.cpp,

@@ -357,9 +357,12 @@ FirstOrderDominanceAnalysis <- function(posets,
     # Correzione numerica: azzera i residui microscopici generati dall'approssimazione macchina
     APPROX.CELLS[APPROX.CELLS < tolerance] <- 0
 
-    # Calcolo dei denominatori globali e corretti (escludendo la diagonale principale)
+    # Calcolo dei denominatori globali e corretti (escludendo la diagonale principale).
+    # Si sottrae la diagonale EFFETTIVA: vale 1 per 'Dominance' ma 0.5 per le
+    # metriche Mann-Whitney (le parita' contano meta'); sottrarre nrow() (cioe'
+    # supporre diagonale = 1) sovrastimava global.approx.corr (x2 con 3 gruppi).
     sum_fod <- sum(FOD.MATRIX)
-    denom_corr <- sum_fod - nrow(FOD.MATRIX)
+    denom_corr <- sum_fod - sum(diag(FOD.MATRIX))
 
     # Calcolo degli indici globali di approssimazione con protezione da divisioni per zero
     APPROX.TOT <- if (sum_fod == 0) NA_real_ else sum(APPROX.CELLS) / sum_fod

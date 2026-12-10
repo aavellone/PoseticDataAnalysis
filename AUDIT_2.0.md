@@ -2,7 +2,7 @@
 
 Data: 2026-12-10.
 
-**Stato delle correzioni**: A1, A2, B1, B2 e C1 sono **corretti** (v. le note "CORRETTO" nelle rispettive sezioni).
+**Stato delle correzioni**: A1, A2, B1, B2, C1 e il Bug 1 di A4 sono **corretti** (v. le note "CORRETTO" nelle rispettive sezioni).
 Tutti gli altri punti sono ancora aperti.
 
 ## Metodo
@@ -83,7 +83,15 @@ Il valore non è usato internamente dal C++: incide solo su ciò che l'utente fa
 
 ### A4. `FirstOrderDominanceAnalysis`: Bug 1–4 di `ANALISI_PROBLEMI.md` — già confermati, ancora aperti
 Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
-- Bug 1: `global.approx.corr` (`R/R/FirstOrderDominanceAnalysis.R:362`).
+- Bug 1: `global.approx.corr` (`R/R/FirstOrderDominanceAnalysis.R:362`). **CORRETTO.** Il denominatore ora sottrae la diagonale
+  effettiva, `sum(diag(delta))`, invece di `nrow(delta)`.
+  - Con le metriche Mann-Whitney la diagonale vale 0.5, e il vecchio indice era sovrastimato di un fattore (k−1)/(k−2), con k
+    il numero di gruppi: ×2 con 3 gruppi, ×1.5 con 4, ×1.25 con 6.
+  - Per `Dominance` il risultato è invariato.
+  - Verificato su 450 casi casuali (3 metriche, da 2 a 6 gruppi).
+  - Rimossa anche la funzione C++ `AnalyzeFOD`, con la sua struttura `FODAnalysis`: non era usata da nessun wrapper, aveva lo
+    stesso errore e duplicava il post-processing R con regole diverse. Il file `first_order_dominance_analysis.cpp` è eliminato;
+    l'header resta per `MinMaxTransitiveClosure`.
 - Bug 2: la soglia alpha 0.99 diventa 0.365 (`:379-382`).
 - Bug 3: frequenze non normalizzate.
 - Bug 4: `Dominance` senza tolleranza (`function_linear_extension_dominance.cpp:97`).
@@ -120,6 +128,13 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
   Verificato su tutti i 164 messaggi d'errore del C++ (core e wrapper R): nessun testo del messaggio va
   perso rispetto a prima, e quelli che prima erano puliti restano identici. Ora i messaggi completi
   sono, per esempio, "POSets are not disjoint! Overlapping element: a" e "…comparability x:1 <= x:2".
+  **Anche in Python.** I messaggi non erano troncati, ma mostravano il prefisso grezzo
+  (`src/core/poset.h:200: POSet Error: …`). Ora `TranslateException()` (`python/src/pywrapper/py_common.h`)
+  applica la stessa regola, implementata in C++ in `python/src/pywrapper/py_error_message.h`, senza regex.
+
+  Verificato che R e C++ diano risultati identici su 20 669 messaggi (i 164 reali, con e senza prefisso,
+  più 20 000 stringhe casuali). Il messaggio core "POSet error: a duplicated!" è diventato
+  "element 'a' is duplicated.". Test di regressione in `python/tests/test_cran_api.py`.
 - **C2 (anche in 1.1.1)**: se una funzione passata a `ExactEvaluation`/`BuildBubleyDyerEvaluationGenerator`
   restituisce una matrice con **solo** i colnames (o solo i rownames), si ottiene un errore interno
   incomprensibile: *"STRING_ELT() can only be applied to a 'character vector', not a 'NULL'"*.
@@ -162,7 +177,7 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
 1. ~~**A1, A2**~~ (risultati sbagliati, core, R+Python): corretti.
 2. ~~**B1, B2**~~ (rotture silenziose della compatibilità): corretti. Nel NEWS vanno indicati la deprecazione di `$MRP` e
    il fatto che le Fuzzy\* accettano matrici logiche.
-3. **A4** (bug FOD). ~~C1~~ corretto.
+3. **A4** (bug FOD): ~~Bug 1~~ corretto; restano Bug 2–4. ~~C1~~ corretto.
 4. **A3, C2, C3, D1–D4**: correzioni piccole.
 5. **B3–B7, C4–C6, D5**: NEWS e documentazione.
 
