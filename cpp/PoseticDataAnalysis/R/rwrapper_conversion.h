@@ -641,24 +641,27 @@ inline void ToFunctions(SEXP functions_r,
 }
 
 /**
- * @brief Converts an R numeric matrix (REALSXP or INTSXP) into a C++ Tensor<double, 2>.
+ * @brief Converts an R numeric or logical matrix (REALSXP, INTSXP or LGLSXP)
+ *        into a C++ Tensor<double, 2>.
  *
  * @details Safely extracts dimensions and verifies the input type to prevent
  * segmentation faults. It reads the R column-major array into the C++
  * row-major matrix (row-outer, column-inner loops: strided reads from R,
  * sequential contiguous writes to the C++ buffer).
- * Integer matrices are converted element-wise (NA_integer_ becomes NA_real_).
+ * Integer and logical matrices are converted element-wise (TRUE/FALSE become
+ * 1/0, NA_integer_ / NA becomes NA_real_), so the logical matrix returned by
+ * DominanceMatrix() can be passed directly to the Fuzzy* functions.
  * Returns by value to leverage Return Value Optimization (RVO) or move semantics,
  * avoiding unnecessary smart pointer allocations.
  *
- * @param sexp The R object expected to be a numeric (double or integer) matrix.
+ * @param sexp The R object expected to be a numeric (double or integer) or logical matrix.
  * @return Tensor<double, 2> The parsed C++ matrix returned by value.
- * @throws std::invalid_argument If the input is not a numeric matrix.
+ * @throws std::invalid_argument If the input is not a numeric or logical matrix.
  */
 [[nodiscard]] inline Tensor<double, 2> ToDoubleMatrix(SEXP sexp) {
     if (!Rf_isMatrix(sexp) ||
-        (TYPEOF(sexp) != REALSXP && TYPEOF(sexp) != INTSXP)) {
-        throw std::invalid_argument("ToDoubleMatrix: Input must be a numeric (double or integer) matrix.");
+        (TYPEOF(sexp) != REALSXP && TYPEOF(sexp) != INTSXP && TYPEOF(sexp) != LGLSXP)) {
+        throw std::invalid_argument("ToDoubleMatrix: Input must be a numeric (double or integer) or logical matrix.");
     }
     
     SEXP dim_attr = Rf_getAttrib(sexp, R_DimSymbol);
@@ -676,7 +679,9 @@ inline void ToFunctions(SEXP functions_r,
             }
         }
     } else {
-        const int* mat_ptr = INTEGER(sexp);
+        // INTSXP e LGLSXP hanno la stessa rappresentazione (int, NA = INT_MIN):
+        // TRUE/FALSE diventano 1/0 (es. DominanceMatrix(p) passata alle Fuzzy*).
+        const int* mat_ptr = (TYPEOF(sexp) == LGLSXP) ? LOGICAL(sexp) : INTEGER(sexp);
         for (std::size_t row = 0; row < nrow; ++row) {
             for (std::size_t col = 0; col < ncol; ++col) {
                 const int v = mat_ptr[row + nrow * col];
@@ -684,7 +689,7 @@ inline void ToFunctions(SEXP functions_r,
             }
         }
     }
-    
+
     return result;
 }
 

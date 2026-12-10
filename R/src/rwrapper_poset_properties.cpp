@@ -82,12 +82,13 @@ extern "C" {
      * @brief Retrieves the incidence matrix of the POSet.
      *
      * @param poset_r ExternalPtr to the POSetWrap object.
-     * @return SEXP An integer matrix representing the directed graph.
+     * @return SEXP A logical matrix (TRUE where row element <= column element),
+     *         as in the CRAN 1.1.1 release and as documented.
      */
     SEXP IncidenceMatrix(SEXP poset_r) {
         RProtectGuard guard;
         SEXP result_r = R_NilValue;
-        
+
         try {
             const POSetWrap* poset_wrap = RConvert::ToPOSetWrap(poset_r);
             POSet* poset = poset_wrap->GetPOSet();
@@ -96,12 +97,14 @@ extern "C" {
 
             const int nrow = static_cast<int>(r.Extent(0));
             const int ncol = static_cast<int>(r.Extent(1));
-            
-            // Allocate native R matrix
-            result_r = guard.Protect(Rf_allocMatrix(INTSXP, nrow, ncol));
+
+            // Allocate native R matrix (logica: 4 byte/cella come INTSXP, nessun
+            // costo aggiuntivo). Puntatore estratto una sola volta fuori dal ciclo.
+            result_r = guard.Protect(Rf_allocMatrix(LGLSXP, nrow, ncol));
+            int* out = LOGICAL(result_r);
             for (int i = 0; i < nrow; ++i) {
                 for (int j = 0; j < ncol; ++j) {
-                    INTEGER(result_r)[i + nrow * j] = r(static_cast<std::uint64_t>(i), static_cast<std::uint64_t>(j));
+                    out[i + nrow * j] = r(static_cast<std::uint64_t>(i), static_cast<std::uint64_t>(j)) != 0;
                 }
             }
             
@@ -227,18 +230,19 @@ extern "C" {
             const int nrow = static_cast<int>(r.Extent(0));
             const int ncol = static_cast<int>(r.Extent(1));
             
-            // Allocate native R matrix
-            result_r = guard.Protect(Rf_allocMatrix(INTSXP, nrow, ncol));
+            // Allocate native R matrix (logica, come documentato e come nella 1.1.1)
+            result_r = guard.Protect(Rf_allocMatrix(LGLSXP, nrow, ncol));
+            int* out = LOGICAL(result_r);
             for (int i = 0; i < nrow; ++i) {
                 for (int j = 0; j < ncol; ++j) {
-                    INTEGER(result_r)[i + nrow * j] = r(static_cast<std::uint64_t>(i), static_cast<std::uint64_t>(j));
+                    out[i + nrow * j] = r(static_cast<std::uint64_t>(i), static_cast<std::uint64_t>(j)) != 0;
                 }
             }
-            
+
             // Assign dimnames
             SEXP dimnames = guard.Protect(Rf_allocVector(VECSXP, 2));
             SEXP r_names = guard.Protect(Rf_allocVector(STRSXP, nrow));
-            
+
             for (int i = 0; i < nrow; ++i) {
                 std::string_view name_view = poset->GetElementName(static_cast<std::size_t>(i));
                 SET_STRING_ELT(

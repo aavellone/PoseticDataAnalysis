@@ -2,7 +2,7 @@
 
 Data: 2026-12-10.
 
-**Stato delle correzioni**: A1 e A2 sono **corretti** (v. le note "CORRETTO" nelle rispettive sezioni).
+**Stato delle correzioni**: A1, A2, B1 e B2 sono **corretti** (v. le note "CORRETTO" nelle rispettive sezioni).
 Tutti gli altri punti sono ancora aperti.
 
 ## Metodo
@@ -94,8 +94,8 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
 
 | # | Cosa cambia | Effetto sul codice esistente |
 |---|---|---|
-| B1 | `DominanceMatrix`, `CoverMatrix` (e quindi tutte le matrici dei costruttori) restituiscono **interi 0/1** invece di **logici** | **silenzioso**: `el[Z[, "e"]]` usa 0/1 come *indici* e restituisce elementi sbagliati; `which(Z)` va in errore; `Z & W` funziona ancora. La documentazione dice ancora "boolean matrix". |
-| B2 | `ExactMRP()` restituisce `$mrp` invece di `$MRP` | **silenzioso**: `ExactMRP(p)$MRP` è `NULL`. (`BubleyDyerMRP` usava già `$mrp`: la 2.0 è più coerente, ma rompe.) |
+| B1 | `DominanceMatrix`, `CoverMatrix` (e quindi tutte le matrici dei costruttori) restituiscono **interi 0/1** invece di **logici** | **silenzioso**: `el[Z[, "e"]]` usa 0/1 come *indici* e restituisce elementi sbagliati; `which(Z)` va in errore; `Z & W` funziona ancora. La documentazione dice ancora "boolean matrix". **CORRETTO**: di nuovo matrici logiche (`rwrapper_poset_properties.cpp`). Le funzioni Fuzzy\* ora accettano anche matrici logiche (`ToDoubleMatrix` in `rwrapper_conversion.h`), con risultati identici all'input numerico: nella 1.1.1 andavano in errore. |
+| B2 | `ExactMRP()` restituisce `$mrp` invece di `$MRP` | **silenzioso**: `ExactMRP(p)$MRP` è `NULL`. (`BubleyDyerMRP` usava già `$mrp`: la 2.0 è più coerente, ma rompe.) **CORRETTO** (alias deprecato): il risultato ha classe S3 `ExactMRPResult`; `$MRP` e `[["MRP"]]` restituiscono la matrice con un warning di deprecazione, una sola volta per sessione. `names()` resta `c("mrp","n")` e `print` mostra la lista come prima. L'alias va tolto in una release futura. |
 | B3 | Separazioni/Fuzzy/Lex: da `type, ...` a `types = c(...)` | `type = "x"` funziona ancora (match parziale), ma la chiamata posizionale `ExactSeparation(p, NULL, "symmetric", "vertical")` dà errore *unused argument*. Coinvolge 9 funzioni. |
 | B4 | `OptimalBidimensionalEmbedding`: `lpomStrategy` inserito in **3ª posizione** | Una chiamata posizionale con `output_every_sec` come 3° argomento ora va a finire in `lpomStrategy`. |
 | B5 | `CrownPOSet`: l'ordine degli elementi cambia (a1,b1,a2,b2,… invece di a1,a2,…,b1,b2,…) | Stesso poset, ma righe e colonne di tutte le matrici sono in un ordine diverso. |
@@ -149,9 +149,9 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
 
 ## Priorità proposta
 
-1. **A1, A2** (risultati sbagliati, core, R+Python): correzioni piccole e locali.
-2. **B1, B2** (rotture silenziose della compatibilità): ripristinare il tipo logico; per `$MRP`
-   valutare se restituire entrambi i nomi o documentare il cambio.
+1. ~~**A1, A2**~~ (risultati sbagliati, core, R+Python): corretti.
+2. ~~**B1, B2**~~ (rotture silenziose della compatibilità): corretti. Nel NEWS vanno indicati la deprecazione di `$MRP` e
+   il fatto che le Fuzzy\* accettano matrici logiche.
 3. **A4 + C1** (bug FOD e Bug 5, già noti).
 4. **A3, C2, C3, D1–D4**: correzioni piccole.
 5. **B3–B7, C4–C6, D5**: NEWS e documentazione.

@@ -16,7 +16,12 @@ By specifying this argument, during the execution of \code{ExactMRP} a message r
 is printed on the R-Console, every \code{output_every_sec} seconds.}
 }
 \value{
-A list of two elements: 1) the MRP matrix and 2) the number of linear extensions generated to compute it.
+A list of two elements: \code{mrp}, the MRP matrix, and \code{n}, the number of linear extensions generated to compute it.
+The names are the same as those returned by \code{\link[=BubleyDyerMRP]{BubleyDyerMRP()}}.
+
+Up to version 1.1.1 the matrix was returned as \code{MRP}. For backward compatibility,
+\code{result$MRP} and \code{result[["MRP"]]} still return the matrix, with a deprecation warning
+(issued once per session); use \code{result$mrp} instead. The alias will be removed in a future release.
 }
 \description{
 Computes the MRP matrix of a poset. The MRP associated to \eqn{a\leq b}, with \eqn{a} and \eqn{b} two elements of the input poset, is the share of linear extensions of it where \eqn{b} dominates \eqn{a}. The linear extensions are computed according to the algorithm given in Habib M, Medina R, Nourine L and Steiner G (2001).
