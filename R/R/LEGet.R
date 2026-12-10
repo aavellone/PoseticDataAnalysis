@@ -139,9 +139,6 @@ LEGet <- function(generator, from_start=TRUE, n=NULL, error=NULL, output_every_s
       return(.Call(C_LEGGet, generator@ptr, from_start, n, output_every_sec))
     }
   }, error = function(err) {
-    err_msg   <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    clean_msg <- if (length(err_parts) > 1L) trimws(err_parts[length(err_parts)]) else trimws(err_msg)
-    stop(clean_msg, call. = FALSE)
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 }

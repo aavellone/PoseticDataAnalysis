@@ -76,9 +76,6 @@ LinearSumPOSet <- function(poset1, poset2, ...) {
     }
     return(methods::new("POSet", ptr = ptr))
   }, error = function(err) {
-    err_msg   <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    clean_msg <- if (length(err_parts) > 1L) trimws(err_parts[length(err_parts)]) else trimws(err_msg)
-    stop(clean_msg, call. = FALSE)
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 }

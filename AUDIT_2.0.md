@@ -2,7 +2,7 @@
 
 Data: 2026-12-10.
 
-**Stato delle correzioni**: A1, A2, B1 e B2 sono **corretti** (v. le note "CORRETTO" nelle rispettive sezioni).
+**Stato delle correzioni**: A1, A2, B1, B2 e C1 sono **corretti** (v. le note "CORRETTO" nelle rispettive sezioni).
 Tutti gli altri punti sono ancora aperti.
 
 ## Metodo
@@ -110,6 +110,16 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
   `LinearSumPOSet(p, POSet(c("a","z")))` produce l'errore **"a"**, mentre il messaggio C++ è
   "POSets are not disjoint! Overlapping element: a". La 1.1.1 dava un messaggio leggibile, quindi qui
   la 2.0 è peggiorata. Stesso schema in circa 64 file R.
+  **CORRETTO.** Una funzione interna, `.clean_cpp_error()` in `R/R/00package-exports.R`, toglie solo:
+  - il prefisso `file.cpp:riga:` aggiunto da `MyException`;
+  - una eventuale etichetta interna iniziale (`RConvert::ToInt - `, `Intersection error: `, …).
+
+  È usata nei 64 file al posto dello `strsplit`, e anche in `BLSDominance`,
+  `BidimentionalPosetRepresentation` e `FirstOrderDominanceAnalysis`, che mostravano il prefisso grezzo.
+
+  Verificato su tutti i 164 messaggi d'errore del C++ (core e wrapper R): nessun testo del messaggio va
+  perso rispetto a prima, e quelli che prima erano puliti restano identici. Ora i messaggi completi
+  sono, per esempio, "POSets are not disjoint! Overlapping element: a" e "…comparability x:1 <= x:2".
 - **C2 (anche in 1.1.1)**: se una funzione passata a `ExactEvaluation`/`BuildBubleyDyerEvaluationGenerator`
   restituisce una matrice con **solo** i colnames (o solo i rownames), si ottiene un errore interno
   incomprensibile: *"STRING_ELT() can only be applied to a 'character vector', not a 'NULL'"*.
@@ -152,7 +162,7 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
 1. ~~**A1, A2**~~ (risultati sbagliati, core, R+Python): corretti.
 2. ~~**B1, B2**~~ (rotture silenziose della compatibilità): corretti. Nel NEWS vanno indicati la deprecazione di `$MRP` e
    il fatto che le Fuzzy\* accettano matrici logiche.
-3. **A4 + C1** (bug FOD e Bug 5, già noti).
+3. **A4** (bug FOD). ~~C1~~ corretto.
 4. **A3, C2, C3, D1–D4**: correzioni piccole.
 5. **B3–B7, C4–C6, D5**: NEWS e documentazione.
 

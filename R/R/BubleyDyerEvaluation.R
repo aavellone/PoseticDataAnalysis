@@ -135,10 +135,8 @@ BubleyDyerEvaluation <- function(generator, n = NULL, error=NULL, output_every_s
     result <- .Call(C_BubleyDyerEvaluation, generator@ptr, n, error, output_every_sec)
     return(result)
   }, error = function(err) {
-    # Extract meaningful error message
-    err_msg <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    stop(trimws(err_parts[length(err_parts)]), call. = FALSE)
+    # Strip only the C++ source-location prefix ("file.cpp:line: ")
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 
 }

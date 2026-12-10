@@ -52,8 +52,6 @@ IsPreorder <- function(set, rel) {
     result <- .Call(C_isPreorder, set, rel)
     return(result)
   }, error = function(err) {
-    err_msg <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    stop(trimws(err_parts[length(err_parts)]), call. = FALSE)
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 }

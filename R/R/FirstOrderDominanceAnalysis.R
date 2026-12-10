@@ -310,7 +310,7 @@ FirstOrderDominanceAnalysis <- function(posets,
           linear_extensions,
           n_threads),
     error = function(e) {
-      stop(paste("Error during First Order Dominance Analysis in C++:", conditionMessage(e)),
+      stop(paste("Error during First Order Dominance Analysis in C++:", .clean_cpp_error(conditionMessage(e))),
            call. = FALSE)
     }
   )

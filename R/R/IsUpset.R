@@ -41,8 +41,6 @@ IsUpset <- function(poset, elements) {
     result <- .Call(C_IsUpset, poset@ptr, unique(elements))
     return(result)
   }, error = function(err) {
-    err_msg <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    stop(trimws(err_parts[length(err_parts)]), call. = FALSE)
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 }

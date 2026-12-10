@@ -53,7 +53,7 @@ BLSDominance <- function(poset, type = c("absolute", "relative")) {
     result <- .Call(C_BruggemannLercheSorensenDominance, poset@ptr, type_int)
     return(result)
   }, error = function(e) {
-    stop(paste("Error during BLS Dominance computation in C++:", e$message))
+    stop(paste("Error during BLS Dominance computation in C++:", .clean_cpp_error(conditionMessage(e))), call. = FALSE)
   })
 }
 
