@@ -118,7 +118,7 @@ void POSet::FillBaseAttributes(const std::vector<std::string>& elements,
         for (std::uint64_t i = 0; i < elements.size(); ++i) {
             auto [it, inserted] = ename_vs_eid.try_emplace(elements[i], i);
             if (!inserted) {
-                throw std::runtime_error("POSet error: " + elements[i] + " duplicated!");
+                throw std::runtime_error("POSet error: element '" + elements[i] + "' is duplicated.");
             }
         }
     } else {
@@ -127,7 +127,7 @@ void POSet::FillBaseAttributes(const std::vector<std::string>& elements,
             std::uint64_t eid = static_cast<std::uint64_t>(score->getEID(name));
             auto [it, inserted] = ename_vs_eid.try_emplace(name, eid);
             if (!inserted) {
-                throw std::runtime_error("POSet error: " + name + " duplicated!");
+                throw std::runtime_error("POSet error: element '" + name + "' is duplicated.");
             }
             
             // Garantiamo che il vettore degli ID inversi sia sufficientemente grande,
