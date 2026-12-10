@@ -62,8 +62,37 @@ def test_public_surface_matches_cran():
     print(f"public API surface OK ({len(pda.__all__)} names in __all__)")
 
 
+def test_is_extension_of_element_order():
+    # Regressione (AUDIT_2.0 A1): gli elementi vanno abbinati per nome, non per
+    # ordine di inserimento.
+    p = pda.POSet(["a", "b", "c"], [("a", "b")])
+    q = pda.POSet(["c", "b", "a"], [("a", "b")])                # stesso poset
+    ext = pda.POSet(["b", "a", "c"], [("a", "b"), ("a", "c")])  # estensione vera
+    assert pda.IsExtensionOf(q, p) is True and pda.IsExtensionOf(p, q) is True
+    assert pda.IsExtensionOf(ext, p) is True and pda.IsExtensionOf(p, ext) is False
+    assert pda.IsExtensionOf(pda.POSet(["a", "b", "z"], []), p) is False
+    # BinaryVariablePOSet contro un POSet generico (prima: eccezione)
+    b = pda.BinaryVariablePOSet(["v1", "v2"])
+    chain = pda.LinearPOSet(["00", "01", "10", "11"])
+    assert pda.IsExtensionOf(chain, b) is True and pda.IsExtensionOf(b, chain) is False
+    print("IsExtensionOf element order OK")
+
+
+def test_lex_separation_single_variable():
+    # Regressione (AUDIT_2.0 A2): con nvar=1 il risultato era NaN.
+    m = 4
+    s = pda.LexSeparation(1, m, types=["symmetric", "asymmetricLower"])
+    for i in range(m):
+        for j in range(m):
+            assert s["symmetric"][i][j] == abs(i - j)
+            assert s["asymmetricLower"][i][j] == max(j - i, 0)
+    print("LexSeparation nvar=1 OK")
+
+
 if __name__ == "__main__":
     test_free_query_functions()
     test_le_and_evaluation_drivers()
     test_public_surface_matches_cran()
+    test_is_extension_of_element_order()
+    test_lex_separation_single_variable()
     print("ALL CRAN-API TESTS PASSED")

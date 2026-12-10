@@ -1104,40 +1104,86 @@ std::vector<std::pair<std::uint64_t, std::uint64_t>> POSet::Incomparabilities() 
  * Un POSet P2 (this) è un'estensione di P1 (p) se e solo se hanno lo stesso insieme
  * di elementi e ogni relazione in P1 esiste anche in P2.
  * Matematicamente, questo significa che per ogni nodo x: ↑x (in P1) ⊆ ↑x (in P2).
- * * L'algoritmo confronta i nomi/ID e poi delega la verifica insiemistica a
- * istruzioni bit a bit hardware (is_subset_of), eliminando migliaia di ricerche su alberi red-black.
+ * * Gli elementi dei due POSet sono abbinati per NOME: gli ID interni dipendono
+ * dall'ordine di inserimento e possono differire anche quando i due POSet hanno
+ * gli stessi elementi (in passato il confronto per ID dava FALSE in questi casi).
+ * Si usano solo metodi virtuali (size, GetElementName, GetElementId,
+ * IsLessOrEqual), cosi' la verifica vale anche per le sottoclassi che non
+ * popolano le strutture della classe base (es. BinaryVariablePOSet).
+ * Costo: O(n^2/64) se i due POSet hanno gli elementi nello stesso ordine
+ * (IsSubsetOf word-by-word sulle bitset); O(|<=_p|) se l'ordine differisce
+ * (si visitano solo i bit a 1 degli upset di 'p'); O(n^2) chiamate virtuali
+ * solo se 'p' non materializza le bitset (es. BinaryVariablePOSet).
  * * @cite B. A. Davey, H. A. Priestley, "Introduction to Lattices and Order" (2nd Ed.).
  */
 bool POSet::IsExtensionOf(const POSet& p) const {
     // 1. Controllo base sulle dimensioni
-    if (ename_vs_eid.size() != p.ename_vs_eid.size()) {
-        return false;
-    }
-    
-    // 2. Controllo identità dei nodi (mappatura nomi).
-    // Usiamo std::equal con una lambda per verificare l'uguaglianza delle sole chiavi (first).
-    bool same_names = std::equal(
-                                 ename_vs_eid.begin(), ename_vs_eid.end(),
-                                 p.ename_vs_eid.begin(),
-                                 [](const auto& a, const auto& b) {
-                                     return a.first == b.first;
-                                 }
-                                 );
-    
-    if (!same_names) {
-        return false;
-    }
-    
-    // 3. Controllo dell'estensione d'ordine: \leq_p ⊆ \leq_this
     const std::uint64_t n = size();
+    if (n != p.size()) {
+        return false;
+    }
+
+    // 2. Abbinamento per nome: to_this[v] = ID in 'this' dell'elemento v di 'p'.
+    // Stessa cardinalita' + nomi distinti + ogni nome di 'p' presente in 'this'
+    // => l'abbinamento e' una biiezione (stesso insieme di elementi).
+    std::vector<std::uint64_t> to_this(n);
+    bool same_ids = true;
     for (std::uint64_t v = 0; v < n; ++v) {
-        // Se l'upset nel poset parametrizzato NON è sottoinsieme
-        // dell'upset del nostro poset, allora non siamo un'estensione.
-        if (!p.upset_bits_[v].IsSubsetOf(upset_bits_[v])) {
-            return false;
+        try {
+            to_this[v] = GetElementId(p.GetElementName(v));
+        } catch (const MyException&) {
+            return false; // elemento di 'p' assente in 'this'
+        }
+        same_ids = same_ids && (to_this[v] == v);
+    }
+
+    // 3. Controllo dell'estensione d'ordine: \leq_p ⊆ \leq_this
+    const bool bits_this = (upset_bits_.size() == n);
+    const bool bits_p = (p.upset_bits_.size() == n);
+
+    // 3a. Stessi ID e bitset in entrambi -> sottoinsiemi word-by-word, O(n^2/64).
+    if (same_ids && bits_this && bits_p) {
+        for (std::uint64_t v = 0; v < n; ++v) {
+            if (!p.upset_bits_[v].IsSubsetOf(upset_bits_[v])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // 3b. ID diversi ma bitset di 'p' disponibili: si scorrono solo i bit a 1
+    //     di ↑v in 'p' (iteratore countr_zero), O(|<=_p|) test invece di O(n^2).
+    if (bits_p) {
+        for (std::uint64_t v = 0; v < n; ++v) {
+            const std::uint64_t tv = to_this[v];
+            if (bits_this) {
+                const BitSet& up_this = upset_bits_[tv];
+                for (const std::uint64_t u : p.upset_bits_[v]) {
+                    if (!up_this.test(to_this[u])) {
+                        return false;
+                    }
+                }
+            } else {
+                for (const std::uint64_t u : p.upset_bits_[v]) {
+                    if (!IsLessOrEqual(tv, to_this[u])) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    // 3c. 'p' senza bitset materializzate (es. BinaryVariablePOSet): O(n^2)
+    //     chiamate virtuali a IsLessOrEqual.
+    for (std::uint64_t v = 0; v < n; ++v) {
+        for (std::uint64_t u = 0; u < n; ++u) {
+            if (p.IsLessOrEqual(v, u) && !IsLessOrEqual(to_this[v], to_this[u])) {
+                return false;
+            }
         }
     }
-    
+
     return true;
 }
 

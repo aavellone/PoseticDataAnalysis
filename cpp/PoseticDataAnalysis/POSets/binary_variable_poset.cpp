@@ -245,11 +245,11 @@ bool BinaryVariablePOSet::IsExtensionOf(const POSet& p) const {
         return this->numero_profili_ == binary_p->numero_profili_;
     }
     
-    // Se 'p' è un POSet di tipo diverso, basandoci sulla tua logica originale,
-    // assumiamo che non sia un'estensione diretta calcolabile in O(1).
-    // Nota: Matematicamente bisognerebbe controllare che ogni arco di 'p'
-    // esista in 'this', ma richiederebbe O(N^2) operazioni.
-    throw MyException("IsExtensionOf is not supported for generic POSet types against BinaryVariablePOSet.");
+    // Se 'p' è un POSet di tipo diverso si usa la verifica generale della classe
+    // base, che abbina gli elementi per nome e usa solo metodi virtuali
+    // (IsLessOrEqual e' ridefinito qui senza materializzare le bitset).
+    // Costo O(N^2) con N = 2^k profili.
+    return POSet::IsExtensionOf(p);
 }
 
 // ***********************************************
