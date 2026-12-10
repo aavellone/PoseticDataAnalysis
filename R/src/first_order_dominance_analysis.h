@@ -54,26 +54,3 @@ inline Tensor<double, 2> MinMaxTransitiveClosure(Tensor<double, 2> relation) {
     }
     return relation;
 }
-
-// =========================================================================
-// 2. FIRST ORDER DOMINANCE ANALYSIS (Declarations)
-// =========================================================================
-
-/**
- * @brief Data structure containing the results of the First Order Dominance (FOD) analysis.
- */
-struct FODAnalysis {
-    Tensor<double, 2> fod_closed;      ///< Transitively closed matrix (R: FOD.CLOSED)
-    Tensor<double, 2> approx_cells;    ///< Cell-by-cell deviation matrix (R: APPROX.CELLS)
-    double approx_tot;               ///< Global approximation index (R: APPROX.TOT)
-    double approx_tot_corr;          ///< Global index corrected with respect to the diagonal (R: APPROX.TOT.CORR)
-    std::vector<double> unique_alphas; ///< List of unique alpha cut-off values (R: alpha_tmp)
-};
-
-/**
- * @brief Performs the core mathematical phase of the First Order Dominance (FOD) analysis.
- * * @param fod_matrix The original fuzzy dominance matrix (R: FOD.MATRIX).
- * @param tolerance Tolerance for floating-point comparisons to prevent instability (default: 1e-9).
- * @return FODAnalysis A structure containing the key metrics and matrices of the analysis.
- */
-FODAnalysis AnalyzeFOD(const Tensor<double, 2>& fod_matrix, double tolerance = 1e-9);
