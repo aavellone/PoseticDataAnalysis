@@ -29,6 +29,7 @@
 #include <utility>
 
 #include "poset_wrapper.h"
+#include "py_error_message.h"
 
 // ===========================================================================
 // PyRef — RAII per i riferimenti forti PyObject*
@@ -78,11 +79,26 @@ class PyRef {
 // ===========================================================================
 
 /**
+ * @brief Imposta l'eccezione Python @p type con il messaggio C++ @p what ripulito
+ * (prefisso "file.cpp:riga:" ed etichetta interna tolti, v. py_error_message.h).
+ * @details noexcept: se la pulizia fallisce (bad_alloc) si usa il messaggio originale.
+ */
+inline void SetPythonError(PyObject* type, const char* what) noexcept {
+    try {
+        const std::string clean = py_error_message::Clean(what);
+        PyErr_SetString(type, clean.c_str());
+    } catch (...) {
+        PyErr_SetString(type, what);
+    }
+}
+
+/**
  * @brief Converte l'eccezione C++ "in volo" nella corrispondente eccezione
  * Python e imposta lo stato d'errore dell'interprete.
  * @details Da chiamare dentro un blocco catch(...) { TranslateException(); return nullptr; }.
  * std::invalid_argument -> ValueError, std::out_of_range -> IndexError,
- * ogni altra std::exception -> RuntimeError.
+ * ogni altra std::exception -> RuntimeError. Il messaggio viene ripulito con
+ * la stessa regola del package R (v. SetPythonError).
  */
 inline void TranslateException() {
     // Se un errore Python e' gia' impostato (es. propagato da una conversione),
@@ -93,13 +109,13 @@ inline void TranslateException() {
     try {
         throw;
     } catch (const std::invalid_argument& ex) {
-        PyErr_SetString(PyExc_ValueError, ex.what());
+        SetPythonError(PyExc_ValueError, ex.what());
     } catch (const std::out_of_range& ex) {
-        PyErr_SetString(PyExc_IndexError, ex.what());
+        SetPythonError(PyExc_IndexError, ex.what());
     } catch (const std::bad_alloc&) {
         PyErr_NoMemory();
     } catch (const std::exception& ex) {
-        PyErr_SetString(PyExc_RuntimeError, ex.what());
+        SetPythonError(PyExc_RuntimeError, ex.what());
     } catch (...) {
         PyErr_SetString(PyExc_RuntimeError, "unknown C++ exception");
     }

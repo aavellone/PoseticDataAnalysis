@@ -89,10 +89,34 @@ def test_lex_separation_single_variable():
     print("LexSeparation nvar=1 OK")
 
 
+def _error_message(fn):
+    try:
+        fn()
+    except Exception as e:  # noqa: BLE001 - si verifica solo il testo
+        return str(e)
+    raise AssertionError("expected an exception")
+
+
+def test_error_messages_are_clean():
+    # Regressione (AUDIT_2.0 C1): i messaggi C++ arrivano senza il prefisso
+    # "file.cpp:riga:" e senza etichette interne, ma con tutto il testo
+    # (anche quando contiene ':').
+    p = pda.POSet(["a", "b", "c"], [("a", "b")])
+    q = pda.POSet(["a", "z"], [])
+    assert _error_message(lambda: pda.LinearSumPOSet([p, q])) == \
+        "POSets are not disjoint! Overlapping element: a"
+    assert _error_message(lambda: pda.UpsetOf(p, ["zz"])) == "EID not found for element 'zz'."
+    assert _error_message(lambda: pda.POSet(["a", "a"], [])) == "element 'a' is duplicated."
+    assert _error_message(lambda: pda.POSet(["x:1", "x:2"], [("x:2", "x:1"), ("x:1", "x:2")])) == \
+        "The binary relation is not antisymmetric due to the comparability x:1 <= x:2"
+    print("clean error messages OK")
+
+
 if __name__ == "__main__":
     test_free_query_functions()
     test_le_and_evaluation_drivers()
     test_public_surface_matches_cran()
     test_is_extension_of_element_order()
     test_lex_separation_single_variable()
+    test_error_messages_are_clean()
     print("ALL CRAN-API TESTS PASSED")
