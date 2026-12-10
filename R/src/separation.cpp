@@ -89,7 +89,11 @@ namespace {
                 double prod1 = std::pow(m_modes, k - static_cast<double>(j) - 1.0);
                 f1 += ((num1 / den) * prod1);
                 
-                if (u_k2 <= k_vars - 2) {
+                // Equivale a k2 <= k - 2, scritto senza sottrazione su interi senza
+                // segno: con k_vars == 1, 'k_vars - 2' andava in underflow (~2^64),
+                // la condizione risultava vera e num2 = 1/0 produceva NaN
+                // (LexSeparation con una sola variabile).
+                if (u_k2 + 2 <= k_vars) {
                     double num2 = num1 / (k - static_cast<double>(j) - 1.0);
                     double inner_sum = 0.0;
                     for (std::uint64_t h = j + 2; h <= k_vars; ++h) {
