@@ -35,8 +35,6 @@ IsSymmetric <- function(rel) {
     result <- .Call(C_isSymmetric, rel)
     return(result)
   }, error = function(err) {
-    err_msg <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    stop(trimws(err_parts[length(err_parts)]), call. = FALSE)
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 }

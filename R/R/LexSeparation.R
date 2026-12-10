@@ -104,10 +104,7 @@ LexSeparation <- function(nvar, deg, types = c("symmetric", "asymmetricLower", "
     return(result[types])
 
   }, error = function(err) {
-    # Extract meaningful error message
-    err_msg   <- conditionMessage(err)
-    err_parts <- strsplit(err_msg, ":", fixed = TRUE)[[1]]
-    clean_msg <- if (length(err_parts) > 1L) trimws(err_parts[length(err_parts)]) else trimws(err_msg)
-    stop(clean_msg, call. = FALSE)
+    # Strip only the C++ source-location prefix ("file.cpp:line: ")
+    stop(.clean_cpp_error(conditionMessage(err)), call. = FALSE)
   })
 }

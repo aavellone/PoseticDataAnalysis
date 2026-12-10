@@ -80,6 +80,6 @@ BidimentionalPosetRepresentation <- function(profile, weights, variablesPriority
     return(result)
 
   }, error = function(err) {
-    stop(sprintf("Internal C++ Error: %s", conditionMessage(err)), call. = FALSE)
+    stop(sprintf("Internal C++ Error: %s", .clean_cpp_error(conditionMessage(err))), call. = FALSE)
   })
 }
