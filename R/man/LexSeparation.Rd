@@ -2,7 +2,7 @@
 % Please edit documentation in R/LexSeparation.R
 \name{LexSeparation}
 \alias{LexSeparation}
-\title{Separation matrices computation over the set of lexicographic linear extensions.}
+\title{Separation matrices computation over the set of lexicographic linear extensions}
 \usage{
 LexSeparation(
   nvar,

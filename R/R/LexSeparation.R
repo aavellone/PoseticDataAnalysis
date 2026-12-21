@@ -1,5 +1,5 @@
 #' @title
-#' Separation matrices computation over the set of lexicographic linear extensions.
+#' Separation matrices computation over the set of lexicographic linear extensions
 #'
 #' @description Considering the component-wise poset built starting from \eqn{k} ordinal variables,
 #'  computes separation matrices by analyzing all poset lexicographic linear extensions.

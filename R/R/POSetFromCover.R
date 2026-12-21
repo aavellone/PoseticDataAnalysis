@@ -1,16 +1,18 @@
 #' @title
-#' Constructing a Partially Ordered Set from a Cover Matrix.
+#' Constructing a Partially Ordered Set from a Cover Matrix
 #'
 #' @description
 #' Constructs an object of class `POSet` starting from a cover matrix
 #' (which represents the covering relations, or the edges of the Hasse diagram).
-#' Element labels are extracted from the row/column names of the matrix.
-#' If no names are provided, they are automatically generated.
+#' Element labels are extracted from the row names of the matrix (or, if these are
+#' missing, from the column names). If the matrix has no names, the elements are
+#' labelled `e1`, `e2`, ..., `en`, following the row order.
 #'
-#' @param cover_matrix A square numeric (0/1) or logical matrix representing
-#' the covering relation. An entry `[i, j] == 1` (or `TRUE`) implies that
-#' the element `i` is covered by element `j` (i.e., $i < j$ and there is no
-#' element $k$ such that $i < k < j$).
+#' @param cover_matrix A square numeric (typically 0/1) or logical matrix representing
+#' the covering relation. An entry `[i, j]` greater than zero (or `TRUE`) means that
+#' the element `i` is covered by element `j` (i.e., \eqn{i < j} and there is no
+#' element \eqn{k} such that \eqn{i < k < j}). A zero (or `FALSE`) entry means that
+#' `j` does not cover `i`. The diagonal is ignored.
 #'
 #' @return
 #' An object of S4 class `POSet`.

@@ -1,5 +1,5 @@
 #' @title
-#' Computing Mutual Ranking Probabilities (MRP).
+#' Computing Mutual Ranking Probabilities (MRP)
 #'
 #' @description
 #' Computes the MRP matrix of a poset. The MRP associated to \eqn{a\leq b}, with \eqn{a} and \eqn{b} two elements of the input poset, is the share of linear extensions of it where \eqn{b} dominates \eqn{a}. The linear extensions are computed according to the algorithm given in Habib M, Medina R, Nourine L and Steiner G (2001).

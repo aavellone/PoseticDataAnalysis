@@ -2,11 +2,11 @@
 % Please edit documentation in R/BuildBubleyDyerSeparationGenerator.R
 \name{BuildBubleyDyerSeparationGenerator}
 \alias{BuildBubleyDyerSeparationGenerator}
-\title{Generator of an approximated separation matrix.}
+\title{Generator of an approximated separation matrix}
 \usage{
 BuildBubleyDyerSeparationGenerator(
   poset,
-  seed,
+  seed = NULL,
   types = c("symmetric", "asymmetricLower", "asymmetricUpper", "vertical", "horizontal")
 )
 }
@@ -15,7 +15,8 @@ BuildBubleyDyerSeparationGenerator(
 Argument \code{poset} must be created by using any function contained in the package aimed at building object of S4 class \code{POSet}
 (e.g. \code{\link[=POSet]{POSet()}}, \code{\link[=LinearPOSet]{LinearPOSet()}}, \code{\link[=ProductPOSet]{ProductPOSet()}}, ...) .}
 
-\item{seed}{Positive integer to initialize the random linear extension generation.
+\item{seed}{Positive integer to initialize the random linear extension generation. If \code{NULL} (default),
+a random seed is used and results will differ across runs.
 The generator seeds are 64-bit: to use a value above 2^53 (which R cannot
 represent exactly) pass it as a string of decimal digits, e.g. \code{"12345678901234567890"}.}
 
@@ -26,6 +27,9 @@ Possible choices are: \code{"symmetric"}, \code{"asymmetricLower"}, \code{"asymm
 }
 \value{
 An object of S4 class \code{BubleyDyerSeparationGenerator}.
+The returned object also carries the 64-bit seed actually used, as a
+string of decimal digits (slot \code{seed}): passing it back to \code{seed}
+reproduces exactly the same sequence.
 }
 \description{
 Creates an object of S4 class \code{BubleyDyerSeparationGenerator} for the computation of approximated

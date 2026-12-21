@@ -21,12 +21,14 @@ BidimentionalPosetRepresentation(
 \item{lpomStrategy}{Character string: \code{"absolute"} (default) or \code{"relative"}.}
 }
 \value{
-a list of 2 elements named \code{LossVAlue} and \code{Representation}.
+a list of 3 elements named \code{lossValue}, \code{variablesPriority} and \code{representation}.
 
-\code{LossVAlue} real number indicating the value of the global error \eqn{L(D^{out}|D^{inp}, p)} corresponding to the representation induced by the chosen \code{variablesPriority}.
+\code{lossValue} real number indicating the value of the global error \eqn{L(D^{out}|D^{inp}, p)} corresponding to the representation induced by the chosen \code{variablesPriority}.
 
-\code{Representation}  a data frame with \eqn{m} values (one value for each observed profile) of 5 variables named \code{profiles}, \code{x}, \code{y}, \code{weights} and \code{error}.
-\verb{$profile} is an integer vector containing the base-10 representation of the \eqn{k}-dimensional Boolean vectors representing observed profiles.
+\code{variablesPriority} the integer vector of variables priority used to build the representation (the input argument \code{variablesPriority}).
+
+\code{representation} a data frame with \eqn{m} rows (one for each observed profile) and 5 columns named \code{profiles}, \code{x}, \code{y}, \code{weights} and \code{error}.
+\verb{$profiles} is an integer vector containing the base-10 representation of the \eqn{k}-dimensional Boolean vectors representing observed profiles.
 \verb{$x} is an integer vector containing the x-coordinates of points representing observed profiles in the bidimensional representation.
 \verb{$y} is an integer vector containing the y-coordinates of points representing observed profiles in the bidimensional representation.
 \verb{$weights} is a real vector with the frequencies/weights of each observed profile.

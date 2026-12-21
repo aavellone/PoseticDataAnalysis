@@ -1,5 +1,5 @@
 #' @title
-#' Generator of an approximated separation matrix.
+#' Generator of an approximated separation matrix
 #'
 #' @description
 #' Creates an object of S4 class `BubleyDyerSeparationGenerator` for the computation of approximated
@@ -11,7 +11,8 @@
 #' Argument `poset` must be created by using any function contained in the package aimed at building object of S4 class `POSet`
 #' (e.g. [POSet()], [LinearPOSet()], [ProductPOSet()], ...) .
 #'
-#' @param seed Positive integer to initialize the random linear extension generation.
+#' @param seed Positive integer to initialize the random linear extension generation. If `NULL` (default),
+#' a random seed is used and results will differ across runs.
 #' The generator seeds are 64-bit: to use a value above 2^53 (which R cannot
 #' represent exactly) pass it as a string of decimal digits, e.g. `"12345678901234567890"`.
 #'
@@ -44,6 +45,9 @@
 #'
 #' @return
 #' An object of S4 class `BubleyDyerSeparationGenerator`.
+#' The returned object also carries the 64-bit seed actually used, as a
+#' string of decimal digits (slot `seed`): passing it back to `seed`
+#' reproduces exactly the same sequence.
 #'
 #' @references Bubley, R., Dyer, M. (1999). Faster random generation of linear extensions.
 #' Discrete Mathematics, 201, 81-88. https://doi.org/10.1016/S0012-365X(98)00333-1
@@ -64,7 +68,7 @@
 #'
 #' @name BuildBubleyDyerSeparationGenerator
 #' @export
-BuildBubleyDyerSeparationGenerator <- function(poset, seed,
+BuildBubleyDyerSeparationGenerator <- function(poset, seed = NULL,
                                                types = c("symmetric", "asymmetricLower",
                                                          "asymmetricUpper", "vertical", "horizontal")) {
 

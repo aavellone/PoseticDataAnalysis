@@ -32,8 +32,20 @@
 #' @param thread_share real number in the interval \eqn{(0,1]} specifying the share of CPU threads to be involved
 #' in the algorithm execution.
 #'
-#' @return a list of 5 elements named `allLoss`, `variablesPriority`, `bestLossValue`, `bestVariablePriority`, and `bestRepresentation`.
-#' (See details in the standard documentation for the output structure).
+#' @return a list of 5 elements named `allLoss`, `variablesPriority`, `bestLossValue`, `bestVariablesPriority`, and `bestRepresentation`.
+#'
+#' `variablesPriority` integer matrix with \eqn{k} columns; each row is one of the variables priorities evaluated by the algorithm.
+#'
+#' `allLoss` real vector with the value of the global error \eqn{L(D^{out}|D^{inp}, p)} for each row of `variablesPriority`
+#' (`allLoss[r]` refers to `variablesPriority[r, ]`).
+#'
+#' `bestLossValue` the minimum of `allLoss`.
+#'
+#' `bestVariablesPriority` integer vector with the variables priority attaining `bestLossValue`.
+#'
+#' `bestRepresentation` the bidimensional representation induced by `bestVariablesPriority`: a data frame
+#' with the same structure as the element `representation` returned by [BidimentionalPosetRepresentation()]
+#' (columns `profiles`, `x`, `y`, `weights` and `error`).
 #'
 #' @references Brueggemann R., Lerche D. B., Sørensen P. B. (2003). First attempts to relate structures of
 #' Hasse diagrams with mutual probabilities. National Environmental Research Institute,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/ExactMRP.R
 \name{ExactMRP}
 \alias{ExactMRP}
-\title{Computing Mutual Ranking Probabilities (MRP).}
+\title{Computing Mutual Ranking Probabilities (MRP)}
 \usage{
 ExactMRP(poset, output_every_sec = NULL)
 }

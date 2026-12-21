@@ -13,7 +13,9 @@ BLSDominance(poset, type = c("absolute", "relative"))
 \code{"absolute"} (default) or \code{"relative"}.}
 }
 \value{
-A numeric square matrix with row and column names.
+A numeric square matrix with row and column names. As for \code{\link[=ExactMRP]{ExactMRP()}}, the entry \code{[a, b]}
+estimates the probability that \code{a} is less than or equal to \code{b}: it is 1 if \code{a <= b}
+in the poset, 0 if \code{b < a}, and a value in \code{[0, 1]} if \code{a} and \code{b} are incomparable.
 }
 \description{
 Computes the dominance matrix of the input poset based on the approximations
@@ -30,6 +32,15 @@ The function supports two types of computations based on the original paper:
 (Equation 13 in the reference). It returns values in the \code{[0, 1]} interval.
 }
 }
+\section{Changes in version 2.0.0}{
+
+Up to version 1.1.1 the entries corresponding to incomparable pairs were transposed: the value in
+\code{[a, b]} was the estimate for \code{b <= a}. This has been fixed. Moreover, the argument
+\code{type} has been added and its default, \code{"absolute"}, is a different formula from the one
+used up to version 1.1.1, which now corresponds (with the corrected orientation) to \code{type = "relative"}.
+Therefore, for incomparable pairs, \code{BLSDominance(poset)} returns different values from version 1.1.1.
+}
+
 \examples{
 
 el <- c("a", "b", "c", "d")

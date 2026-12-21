@@ -29,8 +29,20 @@ of lexicographic linear extensions analyzed is printed on the R-Console.}
 in the algorithm execution.}
 }
 \value{
-a list of 5 elements named \code{allLoss}, \code{variablesPriority}, \code{bestLossValue}, \code{bestVariablePriority}, and \code{bestRepresentation}.
-(See details in the standard documentation for the output structure).
+a list of 5 elements named \code{allLoss}, \code{variablesPriority}, \code{bestLossValue}, \code{bestVariablesPriority}, and \code{bestRepresentation}.
+
+\code{variablesPriority} integer matrix with \eqn{k} columns; each row is one of the variables priorities evaluated by the algorithm.
+
+\code{allLoss} real vector with the value of the global error \eqn{L(D^{out}|D^{inp}, p)} for each row of \code{variablesPriority}
+(\code{allLoss[r]} refers to \code{variablesPriority[r, ]}).
+
+\code{bestLossValue} the minimum of \code{allLoss}.
+
+\code{bestVariablesPriority} integer vector with the variables priority attaining \code{bestLossValue}.
+
+\code{bestRepresentation} the bidimensional representation induced by \code{bestVariablesPriority}: a data frame
+with the same structure as the element \code{representation} returned by \code{\link[=BidimentionalPosetRepresentation]{BidimentionalPosetRepresentation()}}
+(columns \code{profiles}, \code{x}, \code{y}, \code{weights} and \code{error}).
 }
 \description{
 Starting from a dataset with \eqn{n} statistical units, scored against \eqn{k}

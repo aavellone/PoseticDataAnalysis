@@ -2,15 +2,16 @@
 % Please edit documentation in R/POSetFromCover.R
 \name{POSetFromCover}
 \alias{POSetFromCover}
-\title{Constructing a Partially Ordered Set from a Cover Matrix.}
+\title{Constructing a Partially Ordered Set from a Cover Matrix}
 \usage{
 POSetFromCover(cover_matrix)
 }
 \arguments{
-\item{cover_matrix}{A square numeric (0/1) or logical matrix representing
-the covering relation. An entry \verb{[i, j] == 1} (or \code{TRUE}) implies that
-the element \code{i} is covered by element \code{j} (i.e., $i < j$ and there is no
-element $k$ such that $i < k < j$).}
+\item{cover_matrix}{A square numeric (typically 0/1) or logical matrix representing
+the covering relation. An entry \verb{[i, j]} greater than zero (or \code{TRUE}) means that
+the element \code{i} is covered by element \code{j} (i.e., \eqn{i < j} and there is no
+element \eqn{k} such that \eqn{i < k < j}). A zero (or \code{FALSE}) entry means that
+\code{j} does not cover \code{i}. The diagonal is ignored.}
 }
 \value{
 An object of S4 class \code{POSet}.
@@ -18,8 +19,9 @@ An object of S4 class \code{POSet}.
 \description{
 Constructs an object of class \code{POSet} starting from a cover matrix
 (which represents the covering relations, or the edges of the Hasse diagram).
-Element labels are extracted from the row/column names of the matrix.
-If no names are provided, they are automatically generated.
+Element labels are extracted from the row names of the matrix (or, if these are
+missing, from the column names). If the matrix has no names, the elements are
+labelled \code{e1}, \code{e2}, ..., \code{en}, following the row order.
 }
 \examples{
 # Example with an unnamed logical cover matrix (Hasse diagram edges)

@@ -1,14 +1,17 @@
 #' @title
-#' Constructing a Partially Ordered Set from an Dominance Matrix.
+#' Constructing a Partially Ordered Set from a Dominance Matrix
 #'
 #' @description
-#' Constructs an object of class `POSet` starting from an dominance matrix.
-#' Element labels are extracted from the row/column names of the matrix.
-#' If no names are provided, they are automatically generated.
+#' Constructs an object of class `POSet` starting from a dominance matrix.
+#' Element labels are extracted from the row names of the matrix (or, if these are
+#' missing, from the column names). If the matrix has no names, the elements are
+#' labelled `e1`, `e2`, ..., `en`, following the row order.
 #'
-#' @param dominance_matrix A square numeric (0/1) or logical matrix representing
-#' the partial order relation. An entry `[i, j] == 1` (or `TRUE`) implies that
+#' @param dominance_matrix A square numeric (typically 0/1) or logical matrix representing
+#' the partial order relation. An entry `[i, j]` greater than zero (or `TRUE`) means that
 #' the element `i` is less than or equal to element `j` (\eqn{i \leq j}).
+#' A zero (or `FALSE`) entry means that the relation does not hold. The diagonal
+#' is ignored, since every element is less than or equal to itself.
 #'
 #' @return
 #' An object of S4 class `POSet`.

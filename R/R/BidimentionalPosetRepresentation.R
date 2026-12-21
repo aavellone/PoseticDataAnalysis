@@ -18,12 +18,14 @@
 #' @param variablesPriority Integer vector (permutation of 1:k).
 #' @param lpomStrategy Character string: \code{"absolute"} (default) or \code{"relative"}.
 #'
-#' @return a list of 2 elements named `LossVAlue` and `Representation`.
+#' @return a list of 3 elements named `lossValue`, `variablesPriority` and `representation`.
 #'
-#' `LossVAlue` real number indicating the value of the global error \eqn{L(D^{out}|D^{inp}, p)} corresponding to the representation induced by the chosen `variablesPriority`.
+#' `lossValue` real number indicating the value of the global error \eqn{L(D^{out}|D^{inp}, p)} corresponding to the representation induced by the chosen `variablesPriority`.
 #'
-#' `Representation`  a data frame with \eqn{m} values (one value for each observed profile) of 5 variables named `profiles`, `x`, `y`, `weights` and `error`.
-#' `$profile` is an integer vector containing the base-10 representation of the \eqn{k}-dimensional Boolean vectors representing observed profiles.
+#' `variablesPriority` the integer vector of variables priority used to build the representation (the input argument `variablesPriority`).
+#'
+#' `representation` a data frame with \eqn{m} rows (one for each observed profile) and 5 columns named `profiles`, `x`, `y`, `weights` and `error`.
+#' `$profiles` is an integer vector containing the base-10 representation of the \eqn{k}-dimensional Boolean vectors representing observed profiles.
 #' `$x` is an integer vector containing the x-coordinates of points representing observed profiles in the bidimensional representation.
 #' `$y` is an integer vector containing the y-coordinates of points representing observed profiles in the bidimensional representation.
 #' `$weights` is a real vector with the frequencies/weights of each observed profile.

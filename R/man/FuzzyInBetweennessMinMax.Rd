@@ -22,8 +22,12 @@ For details on the definition of symmetric and asymmetric in-betweenness, see Fa
 }
 \value{
 A list of three-dimensional arrays, one for each type of in-betweenness selected by \code{types}.
-The array element at position \eqn{[i,j,k]} represents \eqn{finb_{p_i,p_j,p_k}} for symmetric in-betweenness,
-\eqn{finb_{p_i<p_j<p_k}} for asymmetricLower in-betweenness, and \eqn{finb_{p_k<p_j<p_i}} for asymmetricUpper in-betweenness.
+In each array the intermediate element is the one indexed by the \emph{third} dimension:
+the element at position \eqn{[i,j,k]} is the degree to which \eqn{p_k} lies between \eqn{p_i} and \eqn{p_j}.
+More precisely, it represents \eqn{finb_{p_i,p_k,p_j}} for symmetric in-betweenness (so \eqn{[i,j,k]} and \eqn{[j,i,k]} are equal),
+\eqn{finb_{p_i<p_k<p_j}} for asymmetricLower in-betweenness, and \eqn{finb_{p_j<p_k<p_i}} for asymmetricUpper in-betweenness.
+All three dimensions follow the order of the rows of \code{dom}; the first two dimensions carry the
+row and column names of \code{dom}, while the third one has no names.
 }
 \description{
 Starting from a poset dominance matrix, computes in-betweenness arrays using minimum t-norm and maximum t-conorm.

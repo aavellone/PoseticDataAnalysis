@@ -2,22 +2,25 @@
 % Please edit documentation in R/POSetFromDominance.R
 \name{POSetFromDominance}
 \alias{POSetFromDominance}
-\title{Constructing a Partially Ordered Set from an Dominance Matrix.}
+\title{Constructing a Partially Ordered Set from a Dominance Matrix}
 \usage{
 POSetFromDominance(dominance_matrix)
 }
 \arguments{
-\item{dominance_matrix}{A square numeric (0/1) or logical matrix representing
-the partial order relation. An entry \verb{[i, j] == 1} (or \code{TRUE}) implies that
-the element \code{i} is less than or equal to element \code{j} (\eqn{i \leq j}).}
+\item{dominance_matrix}{A square numeric (typically 0/1) or logical matrix representing
+the partial order relation. An entry \verb{[i, j]} greater than zero (or \code{TRUE}) means that
+the element \code{i} is less than or equal to element \code{j} (\eqn{i \leq j}).
+A zero (or \code{FALSE}) entry means that the relation does not hold. The diagonal
+is ignored, since every element is less than or equal to itself.}
 }
 \value{
 An object of S4 class \code{POSet}.
 }
 \description{
-Constructs an object of class \code{POSet} starting from an dominance matrix.
-Element labels are extracted from the row/column names of the matrix.
-If no names are provided, they are automatically generated.
+Constructs an object of class \code{POSet} starting from a dominance matrix.
+Element labels are extracted from the row names of the matrix (or, if these are
+missing, from the column names). If the matrix has no names, the elements are
+labelled \code{e1}, \code{e2}, ..., \code{en}, following the row order.
 }
 \examples{
 # Example with an unnamed logical matrix
