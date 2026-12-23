@@ -177,7 +177,7 @@ Valgono solo per la 2.0, perché la funzione non esiste in 1.1.1.
 1. ~~**A1, A2**~~ (risultati sbagliati, core, R+Python): corretti.
 2. ~~**B1, B2**~~ (rotture silenziose della compatibilità): corretti. Nel NEWS vanno indicati la deprecazione di `$MRP` e
    il fatto che le Fuzzy\* accettano matrici logiche.
-3. **A4** (bug FOD): ~~Bug 1~~ corretto; restano Bug 2–4. ~~C1~~ corretto.
+3. **A4** (bug FOD): ~~Bug 1~~ corretto. Bug 2–4 **in sospeso**: cosa debba calcolare la FOD dopo la parte C++ va deciso con i coautori. ~~C1~~ corretto.
 4. **A3, C2, C3, D1–D4**: correzioni piccole.
 5. **B3–B7, C4–C6, D5**: NEWS e documentazione.
 
